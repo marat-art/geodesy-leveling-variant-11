@@ -202,6 +202,14 @@
     const sideIndex = Number(select.value);
     const elevationKey = stage === 2 ? 'adjusted' : 'raw';
     const projected = points.map(p => project(p.x, 0, p[elevationKey]));
+    let sight = [];
+    if (stage === 0) {
+      const first = points[sideIndex];
+      const last = points[sideIndex + 1];
+      const side = sides[sideIndex];
+      sight = [project(first.x, 0, first.raw + side.instrument),
+        project(last.x, 0, first.raw + side.direct + side.target)];
+    }
 
     for (let y = -halfDepth; y <= halfDepth; y += 40) {
       polyline([plane(0, y), plane(total, y)], colors.grid, 1);
@@ -226,6 +234,14 @@
     if (stage !== 1) {
       polyline([projected[sideIndex], projected[sideIndex + 1]], colors.active, 4.5);
     }
+    if (stage === 0) {
+      const [telescope, target] = sight;
+      polyline([projected[sideIndex], telescope], colors.active, 1.8);
+      polyline([projected[sideIndex + 1], target], colors.active, 1.8);
+      polyline(sight, colors.active, 2, [6, 4]);
+      dot(telescope, 3.9, colors.active);
+      dot(target, 3.9, colors.active);
+    }
     points.forEach((p, index) => {
       const point = projected[index];
       const anchor = index === 0 || index === points.length - 1;
@@ -234,24 +250,14 @@
       dot(point, anchor ? 4.5 : 3.5, active ? colors.active : colors.route);
       // Short spans remain readable at narrow widths by staggering the labels vertically.
       const stagger = width < 520 && index === 2 ? -17 : 0;
-      label(String(31 + index), point.x, point.y - 16 + stagger, colors.ink, 13, 700);
+      const sightPoint = sight[index - sideIndex];
+      const labelY = Math.min(point.y - 16 + stagger, sightPoint ? sightPoint.y - 13 : Infinity);
+      label(String(31 + index), point.x, labelY, colors.ink, 13, 700);
       if (width >= 520 || anchor || active) {
         label(metres(p[elevationKey], stage === 1 && index === 6 ? 3 : 2), point.x, point.y + 15, colors.ink, 11);
       }
     });
 
-    if (stage === 0) {
-      const first = points[sideIndex];
-      const last = points[sideIndex + 1];
-      const side = sides[sideIndex];
-      const telescope = project(first.x, 0, first.raw + side.instrument);
-      const target = project(last.x, 0, first.raw + side.direct + side.target);
-      polyline([projected[sideIndex], telescope], colors.active, 1.8);
-      polyline([projected[sideIndex + 1], target], colors.active, 1.8);
-      polyline([telescope, target], colors.active, 2, [6, 4]);
-      dot(telescope, 3.9, colors.active);
-      dot(target, 3.9, colors.active);
-    }
     if (stage === 1) {
       const last = projected.at(-1);
       dot(last, 7, colors.active);
@@ -265,6 +271,11 @@
 
   function update() {
     const index = Number(select.value);
+    for (const button of stages) {
+      const active = Number(button.dataset.stage) === stage;
+      button.classList.toggle('btn-primary', active);
+      button.setAttribute('aria-pressed', String(active));
+    }
     const side = sides[index];
     const title = `${31 + index} → ${32 + index} · ${metres(side.distance, 2)}`;
     const destination = points[index + 1];
@@ -291,18 +302,32 @@
     draw();
   }
 
+  function restore(saved) {
+    const model = saved?.modelContent;
+    const rotation = saved?.privateContent?.rotation;
+    if (Number.isInteger(model?.stage) && model.stage >= 0 && model.stage < stages.length) stage = model.stage;
+    if (Number.isInteger(model?.side) && model.side >= 0 && model.side < sides.length) select.value = model.side;
+    if (Number.isFinite(rotation)) azimuth.value = Math.max(-65, Math.min(65, rotation));
+    update();
+  }
+
+  function save() {
+    window.openai?.setWidgetState?.({
+      modelContent: { stage, side: Number(select.value) },
+      privateContent: { rotation: azimuth.valueAsNumber }
+    })?.catch(() => {});
+  }
+
   for (const button of stages) {
     button.addEventListener('click', () => {
       stage = Number(button.dataset.stage);
-      for (const item of stages) {
-        item.classList.toggle('btn-primary', item === button);
-        item.setAttribute('aria-pressed', String(item === button));
-      }
       update();
+      save();
     });
   }
-  select.addEventListener('change', update);
+  select.addEventListener('change', () => { update(); save(); });
   azimuth.addEventListener('input', draw);
+  azimuth.addEventListener('change', save);
   canvas.addEventListener('pointerdown', event => {
     drag = { startX: event.clientX, startAngle: azimuth.valueAsNumber };
     canvas.setPointerCapture(event.pointerId);
@@ -313,11 +338,12 @@
     azimuth.value = Math.max(-65, Math.min(65, Math.round(angle)));
     draw();
   });
-  canvas.addEventListener('lostpointercapture', () => { drag = null; });
+  canvas.addEventListener('lostpointercapture', () => { drag = null; save(); });
   new ResizeObserver(draw).observe(canvas);
   const theme = new MutationObserver(draw);
   theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] });
-  update();
+  window.addEventListener('openai:set_globals', event => restore(event.detail?.globals?.widgetState));
+  restore(window.openai?.widgetState);
 })();
 </script>
 
