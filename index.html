@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тригонометрическое нивелирование · вариант 11</title>
+<style>
+  :root { color-scheme: light dark; --background: #f0f3f6; --card: #fff; --foreground: #10243a;
+    --muted: #e7eef4; --muted-foreground: #45596a; --border: #ccd9e1; --primary: #004e72;
+    --primary-foreground: #fff; --viz-series-1: #007d91; --viz-series-2: #a84512; }
+  @media (prefers-color-scheme: dark) {
+    :root { --background: #101923; --card: #182636; --foreground: #edf4fa;
+      --muted: #263745; --muted-foreground: #b7c8d6; --border: #3a5264; --primary: #91dded;
+      --primary-foreground: #0c202a; --viz-series-1: #60d4e4; --viz-series-2: #ffa866; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--background); color: var(--foreground); font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 990px; border: 1px solid var(--border); background: var(--card); padding: clamp(14px, 3vw, 32px);
+    border-radius: 22px; margin: clamp(8px, 5vw, 55px) auto; width: calc(100% - clamp(12px, 4vw, 50px)); }
+  .btn, .form-select { font: inherit; border: 1px solid var(--border); background: var(--card); color: var(--foreground);
+    border-radius: 8px; padding: 8px 12px; min-height: 42px; }
+  .btn { cursor: pointer; }
+  .btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+  .form-label { color: var(--muted-foreground); font-size: 13px; }
+  .form-range { accent-color: var(--primary); margin: 0; min-height: 42px; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+<section id="leveling-11" lang="ru">
+  <header class="lv-head">
+    <div><p class="lv-kicker">Геодезия · Вариант 11</p><h2>Ход нивелирования 31 → 37</h2></div>
+  </header>
+  <div class="viz-row lv-steps" role="group" aria-label="Этап расчёта">
+    <button class="btn btn-primary" type="button" data-stage="0" aria-pressed="true">Измерения</button>
+    <button class="btn" type="button" data-stage="1" aria-pressed="false">Невязка</button>
+    <button class="btn" type="button" data-stage="2" aria-pressed="false">Поправки</button>
+  </div>
+  <figure class="lv-figure">
+    <canvas role="img" aria-label="Трёхмерная схема высотного хода от точки 31 до точки 37"></canvas>
+    <figcaption class="lv-caption">
+      <span class="lv-legend"><i></i><span data-legend>Линия визирования</span></span>
+      <span>Высоты в метрах · масштаб по высоте увеличен</span>
+    </figcaption>
+  </figure>
+  <div class="viz-controls lv-controls">
+    <label class="form-label lv-side">Сторона хода
+      <select class="form-select">
+        <option value="0">31 → 32</option><option value="1">32 → 33</option><option value="2">33 → 34</option>
+        <option value="3">34 → 35</option><option value="4">35 → 36</option><option value="5">36 → 37</option>
+      </select>
+    </label>
+    <label class="form-label lv-angle">Поворот схемы
+      <input class="form-range" type="range" min="-65" max="65" value="-25" aria-label="Поворот 3D-схемы">
+    </label>
+  </div>
+  <div class="lv-detail" aria-live="polite"></div>
+</section>
+<style>
+  #leveling-11 { color: var(--foreground); font: inherit; }
+  #leveling-11 .lv-head { margin: 0 0 15px; }
+  #leveling-11 .lv-head h2 { margin: 0; font-size: clamp(20px, 3vw, 29px); font-weight: 650; letter-spacing: -.035em; }
+  #leveling-11 .lv-kicker { color: var(--muted-foreground); margin: 0 0 5px; font-size: 13px; }
+  #leveling-11 .lv-steps { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  #leveling-11 .lv-figure { margin: 0; border-radius: 16px; overflow: hidden; background: color-mix(in srgb, var(--viz-series-1, var(--blue)) 5%, var(--card)); border: 1px solid var(--border); }
+  #leveling-11 canvas { display: block; width: 100%; height: clamp(250px, 43vw, 390px); touch-action: pan-y; cursor: grab; }
+  #leveling-11 canvas:active { cursor: grabbing; }
+  #leveling-11 .lv-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 9px 13px 12px; font-size: 12px; color: var(--muted-foreground); }
+  #leveling-11 .lv-legend { display: inline-flex; gap: 8px; align-items: center; color: var(--foreground); }
+  #leveling-11 .lv-legend i { width: 16px; border-top: 3px dashed var(--viz-series-2, var(--orange)); }
+  #leveling-11 [data-view="2"] .lv-legend i { border-top-style: solid; border-top-color: var(--viz-series-1, var(--blue)); }
+  #leveling-11 .lv-controls { display: grid; grid-template-columns: minmax(110px, 160px) minmax(100px, 1fr); align-items: end; gap: 12px 22px; margin: 14px 0; }
+  #leveling-11 .lv-controls label { display: grid; gap: 5px; min-width: 0; }
+  #leveling-11 .lv-controls select, #leveling-11 .lv-controls input { width: 100%; }
+  #leveling-11 .lv-controls [hidden] { display: none; }
+  #leveling-11 .lv-detail { display: grid; gap: 8px; padding: 11px 0 2px; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  #leveling-11 .lv-detail strong { font-weight: 650; }
+  #leveling-11 .lv-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px 15px; }
+  #leveling-11 .lv-metrics span { display: block; color: var(--muted-foreground); font-size: 12px; }
+  #leveling-11 .lv-metrics b { display: block; margin-top: 2px; font-size: 17px; font-weight: 650; }
+  #leveling-11 .lv-scale { position: relative; height: 15px; margin: 7px 0 2px; background: color-mix(in srgb, var(--viz-series-1, var(--blue)) 15%, var(--muted)); border-radius: 5px; }
+  #leveling-11 .lv-scale::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; border-left: 1px dashed var(--muted-foreground); }
+  #leveling-11 .lv-pin { position: absolute; width: 4px; top: -3px; bottom: -3px; background: var(--viz-series-2, var(--orange)); border-radius: 2px; z-index: 1; }
+  #leveling-11 .lv-scale-labels { display: flex; justify-content: space-between; color: var(--muted-foreground); font-size: 12px; }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('leveling-11');
+  const canvas = root.querySelector('canvas');
+  const context = canvas.getContext('2d');
+  const select = root.querySelector('select');
+  const azimuth = root.querySelector('input');
+  const detail = root.querySelector('.lv-detail');
+  const figure = root.querySelector('figure');
+  const legend = root.querySelector('[data-legend]');
+  const stages = [...root.querySelectorAll('[data-stage]')];
+
+  const start = 41.31;
+  const end = 41.26;
+  // Длина, прямое превышение, обратное превышение, угол, высота прибора, высота визирования.
+  const measurements = [
+    [164.67, 1.41, -1.44, 43.5, 1.54, 2.21],
+    [60.42, 2.21, -2.22, 123.5, 1.51, 1.47],
+    [146.01, -5.04, 5.08, -86, 1.42, 2.81],
+    [147.99, -3.15, 3.19, -63, 1.52, 1.96],
+    [164.18, 6.35, -6.37, 164.5, 1.35, 2.86],
+    [131.91, -1.84, 1.83, -27, 1.34, 2.14]
+  ];
+  const total = measurements.reduce((sum, row) => sum + row[0], 0);
+  const measured = measurements.reduce((sum, row) => sum + (row[1] - row[2]) / 2, 0);
+  const closure = measured - (end - start);
+  const limit = total / (2500 * Math.sqrt(measurements.length));
+  const points = [{ x: 0, raw: start, adjusted: start }];
+  const sides = measurements.map(([distance, direct, reverse, angle, instrument, target], index) => {
+    const mean = (direct - reverse) / 2;
+    const correction = -closure * distance / total;
+    const prior = points[index];
+    points.push({ x: prior.x + distance, raw: prior.raw + mean, adjusted: prior.adjusted + mean + correction });
+    return { distance, direct, reverse, angle, instrument, target, mean, correction };
+  });
+
+  const colors = {};
+  const localized = (n, digits) => n.toLocaleString('ru-RU', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const signed = (n, digits) => `${n < 0 ? '−' : '+'}${localized(Math.abs(n), digits)}`;
+  const metres = (n, digits) => `${localized(n, digits)} м`;
+  let stage = 0;
+  let drag = null;
+
+  function readColors() {
+    const css = getComputedStyle(root);
+    const pick = (token, fallback) => css.getPropertyValue(token).trim() || css.getPropertyValue(fallback).trim();
+    colors.ink = pick('--foreground', '--foreground');
+    colors.muted = pick('--muted-foreground', '--foreground');
+    colors.background = pick('--card', '--background');
+    colors.grid = pick('--border', '--muted');
+    colors.route = pick('--viz-series-1', '--blue');
+    colors.active = pick('--viz-series-2', '--orange');
+  }
+
+  function polyline(points2d, color, width, dash = []) {
+    context.beginPath();
+    context.moveTo(points2d[0].x, points2d[0].y);
+    for (const point of points2d.slice(1)) context.lineTo(point.x, point.y);
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.setLineDash(dash);
+    context.stroke();
+    context.setLineDash([]);
+  }
+
+  function dot(point, radius, color) {
+    context.beginPath();
+    context.arc(point.x, point.y, radius, 0, Math.PI * 2);
+    context.fillStyle = color;
+    context.fill();
+  }
+
+  function label(text, x, y, color, size, weight = 500) {
+    context.fillStyle = color;
+    context.font = `${weight} ${size}px system-ui, sans-serif`;
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText(text, x, y);
+  }
+
+  function draw() {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height || !context) return;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    readColors();
+
+    const yaw = azimuth.valueAsNumber * Math.PI / 180;
+    const inclination = 0.53;
+    const baseHeight = 35;
+    const halfDepth = 120;
+    const heightScale = 24;
+    const margin = width < 440 ? 32 : 58;
+    const camera = (x, y, elevation) => ({
+      x: (x - total / 2) * Math.cos(yaw) - y * Math.sin(yaw),
+      y: ((x - total / 2) * Math.sin(yaw) + y * Math.cos(yaw)) * Math.sin(inclination)
+        - (elevation - baseHeight) * heightScale * Math.cos(inclination)
+    });
+    const bounds = [0, total].flatMap(x => [-halfDepth, halfDepth].flatMap(y => [baseHeight, 48].map(z => camera(x, y, z))));
+    const minX = Math.min(...bounds.map(p => p.x));
+    const maxX = Math.max(...bounds.map(p => p.x));
+    const minY = Math.min(...bounds.map(p => p.y));
+    const maxY = Math.max(...bounds.map(p => p.y));
+    const scale = Math.min((width - 2 * margin) / (maxX - minX), (height - 41) / (maxY - minY));
+    const project = (x, y, elevation) => {
+      const p = camera(x, y, elevation);
+      return { x: width / 2 + (p.x - (minX + maxX) / 2) * scale,
+        y: height / 2 + (p.y - (minY + maxY) / 2) * scale };
+    };
+    const plane = (x, y) => project(x, y, baseHeight);
+    const sideIndex = Number(select.value);
+    const elevationKey = stage === 2 ? 'adjusted' : 'raw';
+    const projected = points.map(p => project(p.x, 0, p[elevationKey]));
+
+    for (let y = -halfDepth; y <= halfDepth; y += 40) {
+      polyline([plane(0, y), plane(total, y)], colors.grid, 1);
+    }
+    for (let x = 0; x <= total; x += 50) {
+      polyline([plane(x, -halfDepth), plane(x, halfDepth)], colors.grid, 1);
+    }
+    polyline([plane(0, 0), plane(total, 0)], colors.muted, 1, [2, 5]);
+
+    points.forEach((point, index) => {
+      const foot = plane(point.x, 0);
+      polyline([foot, projected[index]], colors.muted, 1, [2, 5]);
+      dot(foot, 2, colors.muted);
+    });
+    for (const x of [0, 200, 400, 600, total]) {
+      if (width < 420 && (x === 200 || x === 600)) continue;
+      const mark = plane(x, halfDepth);
+      label(x === total ? '815 м' : `${x} м`, mark.x, mark.y + 13, colors.muted, 11);
+    }
+
+    polyline(projected, colors.route, 3);
+    if (stage !== 1) {
+      polyline([projected[sideIndex], projected[sideIndex + 1]], colors.active, 4.5);
+    }
+    points.forEach((p, index) => {
+      const point = projected[index];
+      const anchor = index === 0 || index === points.length - 1;
+      const active = stage !== 1 && (index === sideIndex || index === sideIndex + 1);
+      dot(point, anchor ? 7 : 5, colors.background);
+      dot(point, anchor ? 4.5 : 3.5, active ? colors.active : colors.route);
+      // Short spans remain readable at narrow widths by staggering the labels vertically.
+      const stagger = width < 520 && index === 2 ? -17 : 0;
+      label(String(31 + index), point.x, point.y - 16 + stagger, colors.ink, 13, 700);
+      if (width >= 520 || anchor || active) {
+        label(metres(p[elevationKey], stage === 1 && index === 6 ? 3 : 2), point.x, point.y + 15, colors.ink, 11);
+      }
+    });
+
+    if (stage === 0) {
+      const first = points[sideIndex];
+      const last = points[sideIndex + 1];
+      const side = sides[sideIndex];
+      const telescope = project(first.x, 0, first.raw + side.instrument);
+      const target = project(last.x, 0, first.raw + side.direct + side.target);
+      polyline([projected[sideIndex], telescope], colors.active, 1.8);
+      polyline([projected[sideIndex + 1], target], colors.active, 1.8);
+      polyline([telescope, target], colors.active, 2, [6, 4]);
+      dot(telescope, 3.9, colors.active);
+      dot(target, 3.9, colors.active);
+    }
+    if (stage === 1) {
+      const last = projected.at(-1);
+      dot(last, 7, colors.active);
+      dot(last, 3, colors.background);
+    }
+  }
+
+  function metric(name, value) {
+    return `<div><span>${name}</span><b>${value}</b></div>`;
+  }
+
+  function update() {
+    const index = Number(select.value);
+    const side = sides[index];
+    const title = `${31 + index} → ${32 + index} · ${metres(side.distance, 2)}`;
+    const destination = points[index + 1];
+    const values = [
+      [title, metric('Угол наклона вперёд', `${signed(side.angle, 1)}′`), metric('Прямое превышение', `${signed(side.direct, 2)} м`),
+        metric('Обратное превышение', `${signed(side.reverse, 2)} м`), metric('Среднее превышение по ходу', `${signed(side.mean, 3)} м`)],
+      ['Контроль точки 37', metric('Из измерений', metres(points.at(-1).raw, 3)), metric('Заданная отметка', metres(end, 3)),
+        metric('Фактическая невязка', `${signed(closure * 100, 1)} см`), metric('Допуск', `±${localized(limit * 100, 2)} см`)],
+      [title, metric('Доля общей длины', `${localized(100 * side.distance / total, 1)}%`),
+        metric('Поправка стороны', `${signed(side.correction * 1000, 2)} мм`),
+        metric('Исправленное превышение', `${signed(side.mean + side.correction, 3)} м`),
+        metric(`Отметка точки ${32 + index}`, metres(destination.adjusted, 2))]
+    ][stage];
+    detail.innerHTML = `<strong>${values[0]}</strong><div class="lv-metrics">${values.slice(1).join('')}</div>`;
+    if (stage === 1) {
+      const pin = 50 + closure / limit * 50;
+      const tick = localized(limit * 100, 2);
+      detail.insertAdjacentHTML('beforeend', `<div aria-label="Невязка в пределах допуска"><div class="lv-scale"><i class="lv-pin" style="left:${pin}%"></i></div><div class="lv-scale-labels"><span>−${tick} см</span><span>0</span><span>+${tick} см</span></div></div>`);
+    }
+    const labels = ['Пунктир: прямое визирование', 'Отметка точки 37 до поправок', 'Ход после уравнивания'];
+    legend.textContent = labels[stage];
+    figure.dataset.view = stage;
+    root.querySelector('.lv-side').hidden = stage === 1;
+    draw();
+  }
+
+  for (const button of stages) {
+    button.addEventListener('click', () => {
+      stage = Number(button.dataset.stage);
+      for (const item of stages) {
+        item.classList.toggle('btn-primary', item === button);
+        item.setAttribute('aria-pressed', String(item === button));
+      }
+      update();
+    });
+  }
+  select.addEventListener('change', update);
+  azimuth.addEventListener('input', draw);
+  canvas.addEventListener('pointerdown', event => {
+    drag = { startX: event.clientX, startAngle: azimuth.valueAsNumber };
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (drag === null) return;
+    const angle = drag.startAngle + (event.clientX - drag.startX) * 0.45;
+    azimuth.value = Math.max(-65, Math.min(65, Math.round(angle)));
+    draw();
+  });
+  canvas.addEventListener('lostpointercapture', () => { drag = null; });
+  new ResizeObserver(draw).observe(canvas);
+  const theme = new MutationObserver(draw);
+  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] });
+  update();
+})();
+</script>
+
+</main>
+</body>
+</html>
+
